@@ -1,0 +1,20 @@
+{:paths ["src"]
+ 
+ :deps
+ {org.clojure/clojure {:mvn/version "1.11.1"}
+  org.clojure/core.async {:mvn/version "1.6.681"}
+  org.clojure/tools.logging {:mvn/version "1.2.4"}
+  babashka/process {:mvn/version "0.5.21"}}
+ 
+ :aliases
+ {:test
+  {:extra-paths ["test"]
+   :extra-deps {lambdaisland/kaocha {:mvn/version "1.87.1366"}}}
+  
+  :uberjar
+  {:replace-deps {com.github.seancorfield/depstar {:mvn/version "2.1.303"}}
+   :exec-fn hf.depstar/uberjar
+   :exec-args {:jar "target/graindisplay.jar"
+               :main-class graindisplay.core
+               :aot true}}}}
+

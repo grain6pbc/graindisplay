@@ -1,0 +1,79 @@
+{:paths ["src" "scripts"]
+ 
+ :deps
+ {org.clojure/clojure {:mvn/version "1.11.1"}
+  babashka/process {:mvn/version "0.5.21"}}
+ 
+ :tasks
+ {;; Display information
+  display:info
+  {:doc "Get current display information"
+   :task (shell "bb scripts/display-info.bb")}
+  
+  ;; Resolution and scaling
+  display:set-resolution
+  {:doc "Set display resolution and scaling (args: --width W --height H --scaling S)"
+   :task (apply shell "bb scripts/set-resolution.bb" *command-line-args*)}
+  
+  ;; Night light control
+  display:nightlight
+  {:doc "Toggle night light (args: --temperature TEMP)"
+   :task (apply shell "bb scripts/toggle-nightlight.bb" *command-line-args*)}
+  
+  ;; Profile management
+  display:profile
+  {:doc "Switch to a display profile (args: PROFILE_NAME)"
+   :task (apply shell "bb scripts/switch-profile.bb" *command-line-args*)}
+  
+  ;; Brightness control
+  display:brightness
+  {:doc "Set display brightness (args: 0.0-1.0)"
+   :task (apply shell "bb scripts/set-brightness.bb" *command-line-args*)}
+  
+  ;; Rotation
+  display:rotate
+  {:doc "Rotate display (args: normal|left|right|inverted)"
+   :task (apply shell "bb scripts/rotate-display.bb" *command-line-args*)}
+  
+  ;; Daemon management
+  display:install
+  {:doc "Install systemd user service for GrainDisplay daemon"
+   :requires ([babashka.fs :as fs]
+              [babashka.process :refer [shell]])
+   :task (do
+           (println "📦 Installing GrainDisplay systemd service...")
+           (let [service-file "systemd/graindisplay.service"
+                 target-dir (str (System/getenv "HOME") "/.config/systemd/user")
+                 target-file (str target-dir "/graindisplay.service")]
+             (fs/create-dirs target-dir)
+             (fs/copy service-file target-file {:replace-existing true})
+             (shell "systemctl --user daemon-reload")
+             (println "✅ Service installed. Enable with: systemctl --user enable graindisplay")))}
+  
+  display:start
+  {:doc "Start GrainDisplay daemon"
+   :task (shell "systemctl --user start graindisplay")}
+  
+  display:stop
+  {:doc "Stop GrainDisplay daemon"
+   :task (shell "systemctl --user stop graindisplay")}
+  
+  display:status
+  {:doc "Check GrainDisplay daemon status"
+   :task (shell "systemctl --user status graindisplay")}
+  
+  display:enable
+  {:doc "Enable GrainDisplay daemon to start on boot"
+   :task (shell "systemctl --user enable graindisplay")}
+  
+  display:disable
+  {:doc "Disable GrainDisplay daemon from starting on boot"
+   :task (shell "systemctl --user disable graindisplay")}
+  
+  ;; Testing
+  test
+  {:doc "Run tests"
+   :extra-paths ["test"]
+   :extra-deps {lambdaisland/kaocha {:mvn/version "1.87.1366"}}
+   :task (exec 'kaocha.runner/-main)}}}
+
